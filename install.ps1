@@ -1,5 +1,3 @@
-# --- install.ps1 ---
-@'
 # VCG-Deinterlacer Dependency Installer
 param([switch]$Silent)
 $ErrorActionPreference = "Stop"
@@ -45,29 +43,3 @@ if ($LASTEXITCODE -ne 0) { Write-Err "ffms2 install failed."; exit 1 }
 
 Write-Status ""; Write-Status "All plugins installed successfully."
 Write-Status "You can now convert MiniDV files in VCG-Deinterlacer."
-'@ | Set-Content install.ps1
-
-# --- PAL_DV_VCG-Deinterlacer_01.vpy ---
-@'
-import vapoursynth as vs
-import havsfunc as haf
-
-core = vs.core
-
-# Input file
-input_file = r'D:/VCG/PAL_DV.avi'
-
-# Load source
-# Try lsmas (L-SMASH Works) first
-try:
-    clip = core.lsmas.LWLibavSource(r'D:/VCG/PAL_DV.avi', stream_index=0, cache=0, fpsnum=25, fpsden=1)
-except AttributeError:
-    # Fall back to ffms2
-    clip = core.ffms2.Source(r'D:/VCG/PAL_DV.avi')
-
-# Deinterlace with QTGMC
-# PAL DV (MiniDV) is Bottom Field First (BFF) - TFF=False
-clip = haf.QTGMC(clip, Preset="Slow", TFF=False)
-
-clip.set_output()
-'@ | Set-Content PAL_DV_VCG-Deinterlacer_01.vpy
